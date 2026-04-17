@@ -1,6 +1,7 @@
 // src/api/sd-api.ts
 
 import fetch, { Response } from 'node-fetch';
+import { MOCK_MODE } from '../config.js';
 
 // Add interface definitions
 interface SDModelInfo {
@@ -73,6 +74,10 @@ export class StableDiffusionAPI {
   }
 
   async checkStatus(): Promise<boolean> {
+    if (MOCK_MODE) {
+      return true; // 模拟模式始终返回已连接
+    }
+    
     try {
       const response = await this.fetchWithTimeout(`${this.baseUrl}/sdapi/v1/options`);
       return response.ok;
@@ -87,6 +92,10 @@ export class StableDiffusionAPI {
   }
 
   async getModels(): Promise<string[]> {
+    if (MOCK_MODE) {
+      return ["sd_v1.5", "sd_xl_base_1.0", "sd_xl_refiner_1.0"]; // 模拟模型列表
+    }
+    
     try {
       const response = await this.fetchWithTimeout(`${this.baseUrl}/sdapi/v1/sd-models`);
       const models = await response.json() as SDModelInfo[];
@@ -98,6 +107,10 @@ export class StableDiffusionAPI {
   }
 
   async getSamplers(): Promise<string[]> {
+    if (MOCK_MODE) {
+      return ["Euler a", "Euler", "DPM++ 2M Karras", "DPM++ SDE Karras"]; // 模拟采样器列表
+    }
+    
     try {
       const response = await this.fetchWithTimeout(`${this.baseUrl}/sdapi/v1/samplers`);
       const samplers = await response.json() as SDSamplerInfo[];
@@ -109,6 +122,11 @@ export class StableDiffusionAPI {
   }
 
   async changeModel(modelName: string): Promise<boolean> {
+    if (MOCK_MODE) {
+      console.log(`[MOCK] Changing model to: ${modelName}`);
+      return true;
+    }
+    
     try {
       const response = await this.fetchWithTimeout(`${this.baseUrl}/sdapi/v1/options`, {
         method: "POST",
@@ -127,6 +145,13 @@ export class StableDiffusionAPI {
   }
 
   async textToImage(params: any): Promise<string | null> {
+    if (MOCK_MODE) {
+      console.log(`[MOCK] Generating image with prompt: ${params.prompt}`);
+      // 返回一个1x1像素的透明PNG图片作为模拟结果
+      const mockImage = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z/C/HgAGgwJ/lK3Q6wAAAABJRU5ErkJggg==";
+      return mockImage;
+    }
+    
     try {
       return await this.withRetry(async () => {
         const response = await this.fetchWithTimeout(`${this.baseUrl}/sdapi/v1/txt2img`, {
@@ -156,6 +181,13 @@ export class StableDiffusionAPI {
   }
 
   async imageToImage(params: any): Promise<string | null> {
+    if (MOCK_MODE) {
+      console.log(`[MOCK] Editing image with prompt: ${params.prompt}`);
+      // 返回一个1x1像素的透明PNG图片作为模拟结果
+      const mockImage = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z/C/HgAGgwJ/lK3Q6wAAAABJRU5ErkJggg==";
+      return mockImage;
+    }
+    
     try {
       return await this.withRetry(async () => {
         const response = await this.fetchWithTimeout(`${this.baseUrl}/sdapi/v1/img2img`, {

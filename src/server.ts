@@ -12,11 +12,7 @@ fs.ensureDirSync(OUTPUT_DIR);
 export const server = new McpServer({
   name: "StableDiffusionLocal",
   version: "1.0.0",
-  description: "MCP Server for local Stable Diffusion WebUI",
-  capabilities: {
-    resources: {},
-    tools: {} // Tools will be registered later
-  }
+  description: "MCP Server for local Stable Diffusion WebUI"
 });
 
 // Register all tools
